@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>/sec/ - 5chan [DARKNET NODE]</title>
+    <style>
+        /* Hacker / Terminal Theme */
+        * { box-sizing: border-box; }
+        body {
+            background-color: #050505;
+            color: #00ff41;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            margin: 0;
+            padding: 15px;
+            text-shadow: 0 0 3px rgba(0, 255, 65, 0.4);
+        }
+
+        /* Header & Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #00ff41;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: #008f11;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #00ff41;
+            font-size: 28px;
+            margin: 0;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px #00ff41;
+        }
+        .header p {
+            color: #008f11;
+            margin: 5px 0 0 0;
+            font-size: 12px;
+        }
+
+        /* New Thread Form */
+        .post-box {
+            max-width: 500px;
+            margin: 0 auto 30px auto;
+            background: #0a0f0a;
+            border: 1px solid #00ff41;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.15);
+            padding: 15px;
+        }
+        .post-box-title {
+            background: #00ff41;
+            color: #000;
+            font-weight: bold;
+            padding: 3px 8px;
+            margin: -15px -15px 15px -15px;
+            text-shadow: none;
+        }
+        .form-row {
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        .form-row label {
+            font-size: 12px;
+            margin-bottom: 3px;
+            color: #00cc33;
+        }
+        input[type="text"], textarea {
+            background: #000;
+            border: 1px solid #008f11;
+            color: #00ff41;
+            font-family: 'Courier New', monospace;
+            padding: 8px;
+            outline: none;
+        }
+        input[type="text"]:focus, textarea:focus {
+            border-color: #00ff41;
+            box-shadow: 0 0 8px rgba(0, 255, 65, 0.3);
+        }
+        input[type="file"] {
+            color: #008f11;
+            font-family: 'Courier New', monospace;
+        }
+        button {
+            background: #000;
+            color: #00ff41;
+            border: 1px solid #00ff41;
+            padding: 8px 15px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+        }
+        button:hover {
+            background: #00ff41;
+            color: #000;
+            box-shadow: 0 0 10px #00ff41;
+            text-shadow: none;
+        }
+
+        /* Threads & Posts */
+        .thread {
+            border-top: 1px solid #004d13;
+            padding: 15px 0;
+            margin-bottom: 15px;
+        }
+        .op-post {
+            overflow: hidden;
+        }
+        .post-meta {
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        .subject {
+            color: #ff2a6d;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(255, 42, 109, 0.5);
+        }
+        .anon-name {
+            color: #05d9e8;
+            font-weight: bold;
+        }
+        .post-id {
+            color: #008f11;
+            cursor: pointer;
+        }
+        .post-id:hover {
+            text-decoration: underline;
+            color: #00ff41;
+        }
+        .post-img {
+            float: left;
+            max-width: 180px;
+            max-height: 180px;
+            margin: 0 15px 10px 0;
+            border: 1px solid #00ff41;
+            filter: contrast(110%);
+            cursor: pointer;
+        }
+        .comment {
+            white-space: pre-wrap;
+            line-height: 1.4;
+            color: #d1ffd6;
+        }
+        .greentext {
+            color: #00ff41;
+            font-weight: bold;
+        }
+        .quote-link {
+            color: #ff2a6d;
+            text-decoration: underline;
+        }
+
+        /* Replies */
+        .replies-container {
+            margin-left: 20px;
+            margin-top: 10px;
+            border-left: 2px solid #004d13;
+            padding-left: 10px;
+        }
+        .reply-card {
+            background: #0a110a;
+            border: 1px solid #003b0f;
+            padding: 10px;
+            margin-bottom: 8px;
+            display: table;
+            max-width: 95%;
+        }
+        .reply-form {
+            margin-left: 20px;
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .reply-form input[type="text"] {
+            padding: 5px;
+            font-size: 12px;
+        }
+        .clear-btn {
+            border-color: #ff2a6d;
+            color: #ff2a6d;
+            font-size: 11px;
+            padding: 3px 8px;
+        }
+        .clear-btn:hover {
+            background: #ff2a6d;
+            color: #000;
+            box-shadow: 0 0 10px #ff2a6d;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <span>[NODE: 5CHAN-TOR-V3] [STATUS: ENCRYPTED]</span>
+    <button class="clear-btn" onclick="wipeData()">[WIPE DATABASE]</button>
+</div>
+
+<div class="header">
+    <h1>/sec/ - 5CHAN UNDERGROUND</h1>
+    <p>:: ANONYMOUS IMAGEBOARD PROTOCOL :: NO LOGS ::</p>
+</div>
+
+<!-- New Thread Form -->
+<div class="post-box">
+    <div class="post-box-title">> INITIALIZE_NEW_THREAD.EXE</div>
+    <form id="threadForm">
+        <div class="form-row">
+            <label>ALIAS / HANDLE:</label>
+            <input type="text" id="tName" placeholder="Anonymous_0x9F">
+        </div>
+        <div class="form-row">
+            <label>SUBJECT / PAYLOAD:</label>
+            <input type="text" id="tSubject" placeholder="Thread topic...">
+        </div>
+        <div class="form-row">
+            <label>DATA / MESSAGE (Use '>' for greentext):</label>
+            <textarea id="tComment" rows="4" placeholder=">be me&#10;>hacking into 5chan mainframe..." required></textarea>
+        </div>
+        <div class="form-row">
+            <label>ATTACH_FILE (Optional Image):</label>
+            <input type="file" id="tImage" accept="image/*">
+        </div>
+        <button type="submit">[TRANSMIT PACKET]</button>
+    </form>
+</div>
+
+<!-- Board Feed -->
+<div id="board"></div>
+
+<script>
+    // Default initial threads so the board looks alive
+    const defaultThreads = [
+        {
+            id: 104829,
+            name: "Ghost_Root",
+            subject: "Welcome to 5chan Underground",
+            comment: ">be me\n>created 5chan darknet node\n>no trackers, pure terminal aesthetics\n\nDrop your exploits, codes, or memes below.",
+            image: "",
+            time: "2026-11-30 08:45:00",
+            replies: [
+                {
+                    id: 104830,
+                    name: "Virus Gang",
+                    comment: ">>104829\n>darknet aesthetics\nBased. System is running smooth.",
+                    time: "2026-11-30 08:46:12"
+                }
+            ]
+        }
+    ];
+
+    // Load data from browser storage
+    let threads = JSON.parse(localStorage.getItem('5chan_hacker_db')) || defaultThreads;
+
+    function saveDB() {
+        localStorage.setItem('5chan_hacker_db', JSON.stringify(threads));
+    }
+
+    function wipeData() {
+        if(confirm("WARNING: Purge all local threads and reset database?")) {
+            localStorage.removeItem('5chan_hacker_db');
+            threads = defaultThreads;
+            renderBoard();
+        }
+    }
+
+    // Format text (Greentext & >>Replies)
+    function formatText(text) {
+        let escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return escaped.split('\n').map(line => {
+            if (line.trim().startsWith('&gt;&gt;')) {
+                return `<span class="quote-link">${line}</span>`;
+            } else if (line.trim().startsWith('&gt;')) {
+                return `<span class="greentext">${line}</span>`;
+            }
+            return line;
+        }).join('\n');
+    }
+
+    // Convert uploaded image to Base64
+    function getBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+    }
+
+    // Create New Thread
+    document.getElementById('threadForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const name = document.getElementById('tName').value.trim() || 'Anonymous';
+        const subject = document.getElementById('tSubject').value.trim();
+        const comment = document.getElementById('tComment').value.trim();
+        const fileInput = document.getElementById('tImage');
+
+        let imgData = "";
+        if (fileInput.files.length > 0) {
+            imgData = await getBase64(fileInput.files[0]);
+        }
+
+        const newThread = {
+            id: Math.floor(100000 + Math.random() * 900000),
+            name: name,
+            subject: subject,
+            comment: comment,
+            image: imgData,
+            time: new Date().toISOString().replace('T', ' ').substring(0, 19),
+            replies: []
+        };
+
+        threads.unshift(newThread);
+        saveDB();
+        this.reset();
+        renderBoard();
+    });
+
+    // Add Reply to a Thread
+    function addReply(event, threadId) {
+        event.preventDefault();
+        const form = event.target;
+        const name = form.rName.value.trim() || 'Anonymous';
+        const comment = form.rComment.value.trim();
+
+        const thread = threads.find(t => t.id === threadId);
+        if (thread && comment) {
+            thread.replies.push({
+                id: Math.floor(100000 + Math.random() * 900000),
+                name: name,
+                comment: comment,
+                time: new Date().toISOString().replace('T', ' ').substring(0, 19)
+            });
+            saveDB();
+            renderBoard();
+        }
+    }
+
+    // Click ID to quote
+    function quotePost(threadId, postId) {
+        const input = document.getElementById(`reply-input-${threadId}`);
+        if (input) {
+            input.value += `>>${postId}\n`;
+            input.focus();
+        }
+    }
+
+    // Render all threads
+    function renderBoard() {
+        const board = document.getElementById('board');
+        board.innerHTML = '';
+
+        threads.forEach(t => {
+            let repliesHTML = t.replies.map(r => `
+                <div class="reply-card">
+                    <div class="post-meta">
+                        <span class="anon-name">${r.name}</span>
+                        <span>[${r.time}]</span>
+                        <span class="post-id" onclick="quotePost(${t.id}, ${r.id})">No.${r.id}</span>
+                    </div>
+                    <div class="comment">${formatText(r.comment)}</div>
+                </div>
+            `).join('');
+
+            const threadHTML = `
+                <div class="thread">
+                    <div class="op-post">
+                        <div class="post-meta">
+                            ${t.subject ? `<span class="subject">${t.subject}</span> ` : ''}
+                            <span class="anon-name">${t.name}</span>
+                            <span>[${t.time}]</span>
+                            <span class="post-id" onclick="quotePost(${t.id}, ${t.id})">No.${t.id}</span>
+                        </div>
+                        ${t.image ? `<img src="${t.image}" class="post-img" onclick="window.open(this.src)">` : ''}
+                        <div class="comment">${formatText(t.comment)}</div>
+                    </div>
+
+                    <div class="replies-container">
+                        ${repliesHTML}
+                    </div>
+
+                    <form class="reply-form" onsubmit="addReply(event, ${t.id})">
+                        <input type="text" name="rName" placeholder="Anonymous" size="12">
+                        <input type="text" id="reply-input-${t.id}" name="rComment" placeholder="Inject reply..." size="30" required>
+                        <button type="submit">Reply</button>
+                    </form>
+                </div>
+            `;
+            board.innerHTML += threadHTML;
+        });
+    }
+
+    // Initial render
+    renderBoard();
+</script>
+
+</body>
+</html>
